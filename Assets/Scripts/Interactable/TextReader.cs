@@ -3,10 +3,10 @@ using TMPro;
 using System.Collections;
 using UnityEngine.InputSystem;
 
-public class Tombstone : MonoBehaviour
+public class TextReader : MonoBehaviour
 {
     public TextMeshProUGUI textComponent;
-    public string[] lines;
+    private string[] lines;
     public float textSpeed;
     private int index;
     [HideInInspector] public bool isTalking = false;
@@ -36,7 +36,7 @@ public class Tombstone : MonoBehaviour
 
     public void DisplayText(string[] newLines)
     {
-        SoundManager.instance.playRandomDialogue();
+        SoundManager.instance.playRandomDialogue(); // Trop tard, voir où le mettre ?
 
         lines = newLines;
         gameObject.SetActive(true);

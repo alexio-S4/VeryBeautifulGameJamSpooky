@@ -6,10 +6,10 @@ using UnityEngine;
 public class TaskObject : MonoBehaviour
 {
     [Header("[SETTINGS]")]
-    [SerializeField] private PlayerMovement _playerRef;
+    [SerializeField] private PlayerReferences _player;
 
     [Header("Paramètres de la tâche")]
-    public GoalType taskType = GoalType.None; 
+    public GoalType goalType = GoalType.None; 
 
     [Header("Skins")]
     public Sprite dirtySprite; 
@@ -25,8 +25,8 @@ public class TaskObject : MonoBehaviour
         _spriteRenderer = GetComponent<SpriteRenderer>();
         _spriteRenderer.sprite = dirtySprite; 
 
-        if (_playerRef == null) { Debug.LogWarning("ADD PLAYER REF TO TASK "); }
-        if (_UIWheelEvent == null) { _UIWheelEvent = _playerRef.GetComponentInChildren<InteractUI>(); }
+        if (_player == null) { Debug.LogWarning("ADD PLAYER REF TO TASK "); }
+        if (_UIWheelEvent == null) { _UIWheelEvent = _player.GetComponentInChildren<InteractUI>(); }
 
     }
 
@@ -45,7 +45,7 @@ public class TaskObject : MonoBehaviour
         if (_isComplete) return;
         //Debug.Log("Task not Complete");
 
-        if (_playerRef.CurrentInteractable.Task != this) return;
+        if (_player.CurrentInteractable.Task != this) return;
 
 
         _isComplete = true;
@@ -56,7 +56,7 @@ public class TaskObject : MonoBehaviour
         {
             Debug.Log("Complete Task");
 
-            GoalsManager.Instance.AddProgress(_playerRef.CurrentInteractable.Task.taskType);
+            GoalsManager.Instance.AddProgress(_player.CurrentInteractable.Task.goalType);
 
         }
     }
@@ -66,8 +66,8 @@ public class TaskObject : MonoBehaviour
     {
         if (collision.CompareTag("Player"))
         {
-            PlayerMovement player = collision.GetComponent<PlayerMovement>();
-            if (player != null) player.SetCurrentTask(this);
+            PlayerReferences player = collision.GetComponent<PlayerReferences>();
+            if (player != null) player.Controller.SetCurrentTask(this);
 
         }
     }
@@ -76,8 +76,8 @@ public class TaskObject : MonoBehaviour
     {
         if (collision.CompareTag("Player"))
         {
-            PlayerMovement player = collision.GetComponent<PlayerMovement>();
-            if (player != null) player.ClearCurrentTask();
+            PlayerReferences player = collision.GetComponent<PlayerReferences>();
+            if (player != null) player.Controller.ClearCurrentTask();
         }
     }
 }

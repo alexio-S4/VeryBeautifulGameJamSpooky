@@ -4,10 +4,9 @@ using UnityEngine.UI;
 
 public class InteractUI : MonoBehaviour
 {
-
     public Action OnWheelComplete;
 
-    [SerializeField] PlayerMovement _playerRef;
+    [SerializeField] PlayerReferences _player;
 
     [SerializeField] public Image[] _images;
     private void Awake()
@@ -48,7 +47,7 @@ public class InteractUI : MonoBehaviour
             _isComplete = true;
 
             // quand la roue est complète
-            _playerRef.CurrentInteractable?.Task.CompleteTask(); 
+            _player.CurrentInteractable?.Task.CompleteTask(); 
             Debug.Log("Wheel Complete");
         }
         else

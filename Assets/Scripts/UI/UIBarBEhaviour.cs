@@ -4,11 +4,11 @@ using UnityEngine;
 [RequireComponent(typeof(InteractUI))]
 public class UIBARcopy : MonoBehaviour
 {
-    [SerializeField] private PlayerMovement _player;
+    [SerializeField] private PlayerReferences _player;
     private InteractUI _interactUI;
     private InteractUI _UIWheelEvent;
 
-    private InteractableObject _currentInteractable;
+    private Interactable _currentInteractable;
 
     [SerializeField] private float _progressBarTimer = 2f;
     [SerializeField] private float _fillSpeed = 2f;

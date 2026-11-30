@@ -1,13 +1,14 @@
 using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
-
 
 [RequireComponent(typeof(Rigidbody2D))]
-public class PlayerMovement : MonoBehaviour
+[RequireComponent(typeof(PlayerReferences))]
+public class PlayerController : MonoBehaviour
 {
-    [Header("[SETTINGS]")]
+    [Header("[MOVEMENTS]")]
     [SerializeField] private float _movementSpeed = 5f;
+
+    [Header("[INTERACTIONS]")]
     [SerializeField] private float _interactMaxTime = 3f;
 
     [Header("[SPRITES TYPES]")]
@@ -16,15 +17,13 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private Sprite _spriteSide;
 
     [Header("TEXT SYSTEM")]
-    [SerializeField] private Tombstone _textSystem;
+    [SerializeField] private TextReader _textSystem;
 
+    [Header("[REFERENCES]")]
+    [SerializeField] private PlayerReferences _player; 
 
     private Rigidbody2D _rigidbody;
-    private Vector2 _moveInputs;
     private SpriteRenderer _spriteRenderer;
-
-    [SerializeField] private InteractableObject _currentInteractable;
-    public InteractableObject CurrentInteractable => _currentInteractable;
      
     private TaskObject _currentTask;
     public TaskObject CurrentTask => _currentTask;
@@ -37,6 +36,11 @@ public class PlayerMovement : MonoBehaviour
 
     private void Awake()
     {
+        if (_player == null)
+        {
+            _player = GetComponent<PlayerReferences>();
+        }
+
         if (_rigidbody == null)
         {
             _rigidbody = GetComponent<Rigidbody2D>();
@@ -53,7 +57,6 @@ public class PlayerMovement : MonoBehaviour
     {
         SwitchSprite();
         UpdateInteract();
-
     }
 
     private void FixedUpdate()
@@ -65,62 +68,18 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        _rigidbody.linearVelocity = _moveInputs.normalized * _movementSpeed;
+        _rigidbody.linearVelocity = _player.Controls.MoveInputs.normalized * _movementSpeed;
     }
-
-    /// CALL BACKS
-
-    public void MoveInputCallback(InputAction.CallbackContext context)
-    {
-        _moveInputs = context.ReadValue<Vector2>();
-    }
-
-    public void InteractInputCallback(InputAction.CallbackContext context)
-    {
-        if (context.started)
-        {
-            if (_currentInteractable != null && _textSystem != null && !_textSystem.isTalking)
-            {
-                Debug.Log("Show Dialogue");
-                _textSystem.DisplayText(_currentInteractable.linesToDisplay);
-                _currentInteractable.OnInteracted();
-                _wantToInteract = true;
-                DisplaynteractWheel();
-                GoalsManager.Instance.ChangeGoalPhase(_currentInteractable.Task.taskType);
-
-            }
-        }
-
-        if (context.canceled)
-        {
-            //Debug.Log("Interact canceled");
-            _wantToInteract = false;
-            _interactUI.Hide();
-        }
-
-    }
-
-    public void EscInputCallback(InputAction.CallbackContext context)
-    {
-        if (context.started)
-        {
-            if (PauseManager.Instance != null)
-            {
-                PauseManager.Instance.TogglePause();
-            }
-        }
-    }
-
 
     /// INTERACTABLE METHODS 
-    public void SetCurrentInteractable(InteractableObject interactable)
+    public void SetCurrentInteractable(Interactable interactable)
     {
-        _currentInteractable = interactable;
+        _player.CurrentInteractable = interactable;
     }
 
     public void ClearCurrentInteractable()
     {
-        _currentInteractable = null;
+        _player.CurrentInteractable = null;
     }
 
     private void SwitchSprite()
@@ -131,24 +90,24 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        if (_moveInputs == Vector2.zero)
+        if (_player.Controls.MoveInputs == Vector2.zero)
         {
             return;
         }
 
-        if (Mathf.Abs(_moveInputs.x) > Mathf.Abs(_moveInputs.y))
+        if (Mathf.Abs(_player.Controls.MoveInputs.x) > Mathf.Abs(_player.Controls.MoveInputs.y))
         {
             _spriteRenderer.sprite = _spriteSide;
-            _spriteRenderer.flipX = _moveInputs.x < 0;
+            _spriteRenderer.flipX = _player.Controls.MoveInputs.x < 0;
         }
         else
         {
             _spriteRenderer.flipX = false;
-            _spriteRenderer.sprite = _moveInputs.y > 0 ? _spriteBack : _spriteFront;
+            _spriteRenderer.sprite = _player.Controls.MoveInputs.y > 0 ? _spriteBack : _spriteFront;
         }
     }
 
-    private void DisplaynteractWheel()
+    private void DisplayInteractWheel()
     {
         Debug.Log("Try interact");
         // If I can interact with...
@@ -175,7 +134,6 @@ public class PlayerMovement : MonoBehaviour
             {
                 _currentTask.CompleteTask();
                 _currentTask = null;
-
             }
         }
     }
